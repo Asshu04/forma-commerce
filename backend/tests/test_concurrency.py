@@ -16,26 +16,38 @@ from test_orders import (
 )
 
 
+def new_client():
+    return TestClient(
+        app,
+        base_url="http://testserver",
+        headers={"Origin": "http://testserver"},
+    )
+
+
 def concurrent_checkout(requests):
     barrier = Barrier(len(requests))
 
     def submit(request):
         headers, payload = request
 
-        with TestClient(
-            app,
-            base_url="http://testserver",
-            headers={"Origin": "http://testserver"},
-        ) as client:
+        with new_client() as client:
+            identity = client.get(
+                "/api/me",
+                headers=headers,
+            )
+
+            assert identity.status_code == 200, (
+                f"Authentication failed before checkout: "
+                f"{identity.status_code} {identity.text}"
+            )
+
             barrier.wait(timeout=10)
 
-            response = client.post(
+            return client.post(
                 "/api/orders",
                 headers=headers,
                 json=payload,
             )
-
-            return response
 
     with ThreadPoolExecutor(
         max_workers=len(requests)
@@ -44,15 +56,18 @@ def concurrent_checkout(requests):
 
 
 def test_concurrent_checkout_prevents_overselling(client):
-    first_headers = customer_headers(
-        client,
-        email="first@example.com",
-    )
 
-    second_headers = customer_headers(
-        client,
-        email="second@example.com",
-    )
+    with new_client() as first_client:
+        first_headers = customer_headers(
+            first_client,
+            email="first@example.com",
+        )
+
+    with new_client() as second_client:
+        second_headers = customer_headers(
+            second_client,
+            email="second@example.com",
+        )
 
     product_id = create_product(stock=1)
 
@@ -72,7 +87,10 @@ def test_concurrent_checkout_prevents_overselling(client):
         for response in responses
     )
 
-    assert statuses == [201, 409]
+    assert statuses == [201, 409], [
+        (response.status_code, response.text)
+        for response in responses
+    ]
 
     with Session() as session:
         product = session.get(Product, product_id)
@@ -86,6 +104,7 @@ def test_concurrent_checkout_prevents_overselling(client):
 
 
 def test_concurrent_duplicate_order_prevention(client):
+
     headers = customer_headers(client)
 
     product_id = create_product(stock=10)
@@ -100,7 +119,10 @@ def test_concurrent_duplicate_order_prevention(client):
     assert all(
         response.status_code == 201
         for response in responses
-    )
+    ), [
+        (response.status_code, response.text)
+        for response in responses
+    ]
 
     assert (
         responses[0].json()["id"]
