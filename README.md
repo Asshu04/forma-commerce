@@ -15,7 +15,7 @@ FORMA demonstrates modern frontend development, REST API architecture, relationa
 
 
 ![CI](https://github.com/Asshu04/forma-commerce/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/Integration_Tests-41_passed-brightgreen)
+![Tests](https://img.shields.io/badge/Integration_Tests-43_passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/Backend_Coverage-79%25-green)
 
 
