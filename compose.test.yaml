@@ -1,0 +1,40 @@
+
+services:
+  test-db:
+    image: postgres:16-alpine
+
+    environment:
+      POSTGRES_USER: forma_test
+      POSTGRES_PASSWORD: local-test-password
+      POSTGRES_DB: forma_test
+
+    tmpfs:
+      - /var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U forma_test -d forma_test
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.test
+
+    environment:
+      DATABASE_URL: postgresql+psycopg://forma_test:local-test-password@test-db:5432/forma_test
+      JWT_SECRET: test-only-secret-not-for-production-123456789
+      COOKIE_SECURE: "false"
+      ALLOWED_ORIGINS: http://testserver
+
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && python -m pytest tests -v --cov=app --cov-report=term-missing
