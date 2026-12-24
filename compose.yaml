@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: forma
+      POSTGRES_DB: forma
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U forma']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  backend:
+    build: ./backend
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+  nginx:
+    image: nginx:alpine
+    ports: ['127.0.0.1:8081:80']
+    volumes: ['./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro']
+    depends_on: [backend, frontend]
+volumes:
+  data:
