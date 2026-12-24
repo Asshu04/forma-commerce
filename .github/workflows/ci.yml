@@ -1,0 +1,114 @@
+
+name: FORMA CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend Integration Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Docker installation
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Validate test configuration
+        run: |
+          docker compose -p forma-testing -f compose.test.yaml config --quiet
+
+      - name: Run PostgreSQL integration tests
+        run: |
+          docker compose -p forma-testing -f compose.test.yaml up \
+            --build \
+            --abort-on-container-exit \
+            --exit-code-from tests
+
+      - name: Clean up test containers
+        if: always()
+        run: |
+          docker compose -p forma-testing -f compose.test.yaml down
+
+  frontend-build:
+    name: Frontend Production Build
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: TypeScript and production build
+        run: npm run build
+
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v4
+        with:
+          name: forma-frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  docker-build:
+    name: Docker Build Verification
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    needs:
+      - backend-tests
+      - frontend-build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend Docker image
+        run: |
+          docker build \
+            -t forma-backend:ci \
+            ./backend
+
+      - name: Build frontend Docker image
+        run: |
+          docker build \
+            -t forma-frontend:ci \
+            ./frontend
+
+      - name: Verify Docker images
+        run: docker images
