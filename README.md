@@ -21,6 +21,29 @@ The core shopping workflow, database migrations, customer authentication, order 
 
 Public deployment and comprehensive automated security testing are pending.
 
+## Application Screenshots
+
+### Homepage
+![FORMA Homepage](docs/screenshots/homepage.png)
+
+### Product Catalogue
+![Product Catalogue](docs/screenshots/catalogue.png)
+
+### Product Details
+![Product Details](docs/screenshots/product-details.png)
+
+### Shopping Cart
+![Shopping Cart](docs/screenshots/cart.png)
+
+### Checkout
+![Checkout](docs/screenshots/checkout.png)
+
+### Customer Account
+![Customer Account](docs/screenshots/account.png)
+
+### Administrator Dashboard
+![Administrator Dashboard](docs/screenshots/admin-dashboard.png)
+
 ## Features
 
 ### Customer Storefront
