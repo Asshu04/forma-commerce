@@ -13,6 +13,12 @@ FORMA demonstrates modern frontend development, REST API architecture, relationa
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
 
+
+![CI](https://github.com/Asshu04/forma-commerce/actions/workflows/ci.yml/badge.svg)
+![Tests](https://img.shields.io/badge/Integration_Tests-41_passed-brightgreen)
+![Coverage](https://img.shields.io/badge/Backend_Coverage-79%25-green)
+
+
 ## Project Status
 
 Functional full-stack portfolio application under active development.
