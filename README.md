@@ -19,6 +19,18 @@ FORMA demonstrates modern frontend development, REST API architecture, relationa
 ![Coverage](https://img.shields.io/badge/Backend_Coverage-79%25-green)
 
 
+## Live Demo
+
+- **Live Website:** [FORMA Commerce](https://forma-commerce-x5qn.onrender.com)
+- **API Health:** [Backend Status](https://forma-commerce-x5qn.onrender.com/api/health)
+- **API Documentation:** [Swagger UI](https://forma-commerce-x5qn.onrender.com/docs)
+
+> FORMA is hosted on Render's free tier with Neon PostgreSQL.
+> The first request after inactivity may take 50–60 seconds or longer.
+
+This is a functional portfolio application. All purchases are
+demonstration orders, and no real payments are collected.
+
 ## Project Status
 
 Functional full-stack portfolio application under active development.
