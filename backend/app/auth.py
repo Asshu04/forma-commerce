@@ -23,6 +23,11 @@ ACCESS_TOKEN_SECONDS = 900
 
 JWT_SECRET = os.environ["JWT_SECRET"]
 
+if len(JWT_SECRET.encode("utf-8")) < 32:
+    raise RuntimeError(
+        "JWT_SECRET must contain at least 32 bytes."
+    )
+
 JWT_ALGORITHM = "HS256"
 
 
